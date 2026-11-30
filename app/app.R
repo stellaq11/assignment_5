@@ -75,7 +75,24 @@ ui <- dashboardPage(
       tabItem(tabName = "survival",
               h2("Survival Analysis")),
       tabItem(tabName = "variables",
-              h2("Relationships of Variables"))
+              h2("Relationships of Variables"),
+              fluidRow(
+                box(
+                  title = "What variables are being compared?",
+                  status = "info",
+                  width = 3,
+                  solidHeader = TRUE,
+                  p("This section investigates whether there is a linear relationship between systolic and diastolic blood pressures. It also highlights if treatment group or hypertension status affects this relationship.")
+                ),
+                box(
+                  title = "Systolic v Diastolic Blood Pressures",
+                  status = "info",
+                  width = 9,
+                  solidHeader = TRUE,
+                  checkboxInput(inputId = "line", label = "Show Regression Line", value = TRUE),
+                  plotlyOutput("sys_v_dia", height = "250px")
+                )
+              ))
     )
   )
 ) 
@@ -101,6 +118,22 @@ server <- function(input, output) {
   })
   output$codebook_table <- renderDataTable({
     datatable(codebook)
+  })
+  output$sys_v_dia <- renderPlotly({
+    svd <- ggplot(data = dig.df,
+           mapping = aes(x = DIABP, y = SYSBP)) +
+      geom_point(alpha = 0.5, color = "red") + 
+      labs(
+        title = "Overall Linear Relationship Between Diastolic and Systolic Blood Pressure",
+        subtitle = "Scatter Plot with Fitted Linear Regression Line ",
+        x = "Diastolic Blood Pressure (mmHg)",
+        y = "Systolic Blood Pressure (mmHg)",
+        caption = "Source: DIG (Digitalis Investigation Group) Trial "
+      )
+    if (input$line) {
+      svd <- svd + geom_smooth(method = "lm", color = "black", se = FALSE)
+    }
+    ggplotly(svd)
   })
   }
 
