@@ -11,6 +11,8 @@ library(DT)
 dig.df <- read_csv("../data/dig_cleaned.csv")
 glimpse(dig.df)
 
+codebook <- read_csv("../data/cleaned_codebook.csv")
+glimpse(codebook)
 
 ui <- dashboardPage(
   skin = "purple",
@@ -52,7 +54,7 @@ ui <- dashboardPage(
                     p("This interactive application is for the exploration of the DIG trial dataset"),
                     p("It investigates the baseline characteristics, clinical outcomes, survival analysis and relationships between variables"),
                     p("The contents of the different sections can be viewed and analysed by selecting the items on the sidebar"),
-                    p("The variables used were ID, TRTMT, AGE, SEX, BMI, KLEVEL, CREAT, DIABP, SYSBP, HYPERTEN, CVD, WHF, DIG, HOSP, HOSPDAYS, DEATH and DEATHDAY. These can be viewed in the DIG data table section")
+                    p("The variables used were ID, TRTMT, AGE, SEX, BMI, KLEVEL, CREAT, DIABP, SYSBP, HYPERTEN, CVD, WHF, DIG, HOSP, HOSPDAYS, DEATH and DEATHDAY. These can be viewed in the DIG data table section and the codebook is illustrated with only these variables.")
                 ),
                 box(
                     title = "Distribution of Treatment Groups",
@@ -64,7 +66,8 @@ ui <- dashboardPage(
       tabItem(tabName = "table",
               h2("DIG data table"),
               dataTableOutput("dig_table"),
-              h2("DIG Codebook")),
+              h2("DIG Codebook"),
+              dataTableOutput("codebook_table")),
       tabItem(tabName = "baseline",
               h2("Baseline Characteristics")),
       tabItem(tabName = "outcome",
@@ -95,7 +98,11 @@ server <- function(input, output) {
   })
   output$dig_table <- renderDataTable({
     datatable(dig.df)
-  })}
+  })
+  output$codebook_table <- renderDataTable({
+    datatable(codebook)
+  })
+  }
 
 shinyApp(ui, server)
 

@@ -1,0 +1,18 @@
+﻿#,Variable ,Type ,Len ,Label
+1,ID,Num ,8,Patient ID
+2,TRTMT,Num ,8,"0=Placebo, 1=Treatment"
+3,AGE,Num ,8,Calculated: age at randomization
+5,SEX,Num ,8,"Q4: Sex, 1=Male 2=Female"
+9,BMI,Num ,8,Calculated: Body Mass Index (kg/M*M)
+10,KLEVEL,Num ,8,Q9A: Serum Potassium level
+11,CREAT,Num ,8,Q9: Serum Creatinine (mg/dL)
+24,DIABP,Num ,8,Q22: Diastolic BP (mmHg)
+25,SYSBP,Num ,8,Q22: Sysolic BP (mmHg)
+31,HYPERTEN,Num ,8,Q28: History of Hypertension
+41,CVD,Num ,8,Hosp: Cardiovascular Disease
+43,WHF,Num ,8,Hosp: Worsening Heart Failure
+45,DIG,Num ,8,Hosp: Digoxin Toxicity
+65,HOSP,Num ,8,Hosp: Any Hospitalization
+66,HOSPDAYS,Num ,8,Days randomization to First Any Hosp
+68,DEATH,Num ,8,Vital Status of Patient 1=Death 0=Alive
+69,DEATHDAY,Num ,8,Days till last followup or death
