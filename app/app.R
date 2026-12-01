@@ -1,5 +1,4 @@
 
-
 library(shiny)
 library(shinydashboard)
 library(ggplot2)
@@ -69,7 +68,42 @@ ui <- dashboardPage(
               h2("DIG Codebook"),
               dataTableOutput("codebook_table")),
       tabItem(tabName = "baseline",
-              h2("Baseline Characteristics")),
+              h2("Baseline Characteristics"),
+        fluidRow(
+          box(
+            title = "Characteristics of Interest",
+            status = "info",
+            solidHeader = TRUE,
+            width = 6,
+            p("Baseline characteristics include continuous variables, such as Age or BMI, as well as categorical variables, such as Sex."),
+            p("Understanding the study populaton starts with comparing groups at a baseline level."),
+            p("Observing the distribution of baseline characteristcs between Treatment and Placebo groups determine the presence of any unusual patterns or inconsistencies that would affect the results of the trial."),
+            p("For a randomised trial, we expect to see a reasonably even distribution of baseline character among both groups")
+          )
+        ),
+        fluidRow(
+          box(
+            title = "Explore Baseline Characteristics",
+            status = "info",
+            solidHeader = TRUE,
+            width = 12,
+        selectInput(
+            "baseline",
+            "Select Characteristic",
+            choices = c("AGE" = "AGE", "SEX" = "SEX", "BMI" = "BMI", "Potassium Level" = "KLEVEL", "Creatinine Level" = "CREAT", "Diastolic Blood Pressure" = "DIABP", "Systolic Blood Pressure" = "SYSBP", "Hypertension" = "HYPERTEN", "Cardiovascular Disease" = "CVD"), 
+            selected = "AGE"
+          ),
+        box(
+          title = "Baseline Characteristics Distribution",
+          status = "info",
+          solidHeader = TRUE,
+          width = 12,
+        
+        plotlyOutput("baseline_plot", height = "500px")
+        )
+          )
+        )
+        ),
       tabItem(tabName = "outcome",
               h2("Clinical Outcomes")),
       tabItem(tabName = "survival",
@@ -119,6 +153,39 @@ server <- function(input, output) {
   output$codebook_table <- renderDataTable({
     datatable(codebook)
   })
+  output$baseline_plot <- renderPlotly({
+    
+    variable <- input$baseline
+    
+    if (variable == "AGE" |variable == "BMI" |variable == "KLEVEL" |variable == "CREAT" |variable == "DIABP" |variable == "SYSBP"){
+      baseline_plot <- ggplot(dig.df, aes(x = TRTMT, y = .data[[variable]], fill = TRTMT)) +
+      geom_boxplot() +
+      labs(
+        title = paste(variable,  "Distribution by Treatment Group"),
+        x = "Treatment Group",
+        y = variable,
+        fill = "Treatment"
+      ) +
+      scale_fill_manual(
+        values = c("purple", "darkgreen"),
+        labels = c("Placebo", "Digoxin")
+      ) 
+  } else {
+    baseline_plot <- ggplot(dig.df, aes(x = TRTMT, fill = .data[[variable]])) +
+      geom_bar(position = "fill") +
+      labs(
+        title = paste(variable," Distribution by Treatment Group"),
+        x = "Treatment Group",
+        y = "Proportion of Patients",
+        fill = variable
+      ) +
+      scale_y_continuous(labels = scales::percent)
+      
+  }
+    ggplotly(baseline_plot)
+    
+  })
+    
   output$sys_v_dia <- renderPlotly({
     svd <- ggplot(data = dig.df,
            mapping = aes(x = DIABP, y = SYSBP)) +
