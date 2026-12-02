@@ -156,21 +156,48 @@ ui <- dashboardPage(
       tabItem(tabName = "variables",
               h2("Relationships of Variables"),
               fluidRow(
+                column(
+                  width = 4,
                 box(
                   title = "What variables are being compared?",
                   status = "info",
-                  width = 3,
+                  width = 12,
                   solidHeader = TRUE,
                   p("This section investigates whether there is a linear relationship between systolic and diastolic blood pressures. It also highlights if treatment group or hypertension status affects this relationship.")
                 ),
+                  box(
+                    title = "Adjust Systolic Blood Pressure",
+                    status = "info",
+                    width = 12,
+                    solidHeader = TRUE,
+                    sliderInput(inputId = "sbp", 
+                                label = "Select Systolic Blood Pressure Range (mmHg):", 
+                                min = min(dig.df$SYSBP, na.rm = TRUE),
+                                max = max(dig.df$SYSBP, na.rm = TRUE), 
+                                value = range(dig.df$SYSBP, na.rm = TRUE)
+                    )),
+                  box(
+                    title = "Adjust Diastolic Blood Pressure",
+                    status = "info",
+                    width = 12,
+                    solidHeader = TRUE,
+                    sliderInput(inputId = "dbp", 
+                                label = "Select Diastolic Blood Pressure Range (mmHg):", 
+                                min = min(dig.df$DIABP, na.rm = TRUE),
+                                max = max(dig.df$DIABP, na.rm = TRUE), 
+                                value = range(dig.df$DIABP, na.rm = TRUE)
+                  ))),
+                column(
+                  width = 8,
                 box(
                   title = "Systolic v Diastolic Blood Pressures",
                   status = "info",
-                  width = 9,
+                  width = 12,
                   solidHeader = TRUE,
                   checkboxInput(inputId = "line", label = "Show Regression Line", value = TRUE),
                   plotlyOutput("sys_v_dia", height = "350px")
-                ),
+                ))),
+                fluidRow(
                 box(
                   title = "Does treatment group affect this relationship?",
                   status = "info",
@@ -188,11 +215,11 @@ ui <- dashboardPage(
                   radioButtons(inputId = "hypertension_group", label = "Select Hypertension History Group:", choices = c("Yes", "No", "NA", "All"), selected = "All"),
                   plotlyOutput("hypertension_relationship", height ="350px"),
                   dataTableOutput("hypertension_table", width = "100%")
-                )
+                ))
               ))
-    )
-  )
-)
+    ))
+  
+
 
 server <- function(input, output) { 
   output$male_p <- renderValueBox({
@@ -252,11 +279,11 @@ server <- function(input, output) {
     ggplotly(tooltip = c("label1", "label2"))
   })
   
-  output$dig_table <- renderDataTable({
+  output$dig_table <- renderDT({
     datatable(dig.df)
   })
   
-  output$codebook_table <- renderDataTable({
+  output$codebook_table <- renderDT({
     datatable(codebook)
   })
   
@@ -375,7 +402,7 @@ server <- function(input, output) {
     ggplotly(trtmt)
   }) 
   
-  output$treatment_table <- renderDataTable({
+  output$treatment_table <- renderDT({
     datatable(dig_treatment(), options = list(scrollX = TRUE))
   })
   
@@ -408,7 +435,7 @@ server <- function(input, output) {
     ggplotly(hyp)
   })
   
-  output$hypertension_table <- renderDataTable({
+  output$hypertension_table <- renderDT({
     datatable(dig_hypertension(), options = list(scrollX = TRUE))
   })
   }
