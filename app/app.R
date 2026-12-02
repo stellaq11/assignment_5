@@ -357,9 +357,18 @@ server <- function(input, output) {
     ggplotly(clinical_plotly)
   })
 
-   
+  slider_data <- reactive({
+    dig.df %>%
+      filter(
+        SYSBP >= input$sbp[1],
+        SYSBP <= input$sbp[2],
+        DIABP >= input$dbp[1],
+        DIABP <= input$dbp[2]
+      )
+  })
+  
   output$sys_v_dia <- renderPlotly({
-    svd <- ggplot(data = dig.df,
+    svd <- ggplot(data = slider_data(),
            mapping = aes(x = DIABP, y = SYSBP)) +
       geom_point(alpha = 0.5, color = "red") + 
       labs(
@@ -377,11 +386,11 @@ server <- function(input, output) {
   
   dig_treatment <- reactive({
     if (input$treatment_group == "Treatment") {
-      dig.df %>% filter(TRTMT == "Treatment")
+      slider_data() %>% filter(TRTMT == "Treatment")
     }else if (input$treatment_group == "Placebo"){
-        dig.df %>% filter(TRTMT == "Placebo")
+        slider_data() %>% filter(TRTMT == "Placebo")
     }else{
-        dig.df
+        slider_data()
       }
   })
   
@@ -408,13 +417,13 @@ server <- function(input, output) {
   
   dig_hypertension <- reactive({
     if (input$hypertension_group == "Yes") {
-      dig.df %>% filter(HYPERTEN == "Yes")
+      slider_data() %>% filter(HYPERTEN == "Yes")
     }else if (input$hypertension_group == "No") {
-      dig.df %>% filter(HYPERTEN == "No")
+      slider_data() %>% filter(HYPERTEN == "No")
     }else if (input$hypertension_group == "NA") {
-      dig.df %>% filter(is.na(HYPERTEN))
+      slider_data() %>% filter(is.na(HYPERTEN))
     }else{
-      dig.df
+      slider_data()
     }
   })
   
