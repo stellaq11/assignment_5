@@ -142,7 +142,7 @@ ui <- dashboardPage(
                   solidHeader = TRUE,
                   radioButtons(inputId = "hypertension_group", label = "Select Hypertension History Group:", choices = c("Yes", "No", "NA", "All"), selected = "All"),
                   plotlyOutput("hypertension_relationship", height ="350px"),
-                  dataTableOutput("hypertension_table")
+                  dataTableOutput("hypertension_table", width = "100%")
                 )
               ))
     )
@@ -250,6 +250,39 @@ server <- function(input, output) {
   
   output$treatment_table <- renderDataTable({
     datatable(dig_treatment(), options = list(scrollX = TRUE))
+  })
+  
+  dig_hypertension <- reactive({
+    if (input$hypertension_group == "Yes") {
+      dig.df %>% filter(HYPERTEN == "Yes")
+    }else if (input$hypertension_group == "No") {
+      dig.df %>% filter(HYPERTEN == "No")
+    }else if (input$hypertension_group == "NA") {
+      dig.df %>% filter(is.na(HYPERTEN))
+    }else{
+      dig.df
+    }
+  })
+  
+  output$hypertension_relationship <- renderPlotly({
+    hyp <- ggplot(data = dig_hypertension(), 
+                  aes(x = DIABP, y = SYSBP, color = HYPERTEN)) +
+      geom_point(alpha = 0.8) +
+      geom_smooth(method = "lm", color = "black", se = FALSE) +
+      scale_color_manual(values = c("No" = "orange", "Yes" = "lightblue", "NA" = "grey")) + 
+      labs(
+        title = "Systolic vs. Diastolic Blood Pressure by Hypertension History",
+        subtitle = "Comparing Linear Trends in Hypertensive vs. Non-Hypertensive Patients",
+        x = "Diastolic Blood Pressure (mmHg)",
+        y = "Systolic Blood Pressure (mmHg)",
+        color = "Hypertension",
+        caption = " Source: DIG (Digitalis Investigation Group) Trial "
+      )
+    ggplotly(hyp)
+  })
+  
+  output$hypertension_table <- renderDataTable({
+    datatable(dig_hypertension(), options = list(scrollX = TRUE))
   })
   }
 
