@@ -43,13 +43,14 @@ ui <- dashboardPage(
                     p("The DIG (Digitalis Investigation Group) Trial was a randomized, double-blind, multicenter trial with more than 300 centers in the United States and Canada participating."),
                     p("The purpose of the trial was to examine the safety and efficacy of Digoxin in treating patients with congestive heart failure in sinus rhythm."),
                     p("Digitalis was introduced clinically more than 200 years ago and has since become a commonly prescribed medication for the treatment of heart failure; however, there was considerable uncertainty surrounding its safety and efficacy.")
-              ),
+              )),
               fluidRow(
                 box(
                     title = "About this Data Exploration",
                     status = "info",
                     width = 6,
                     solidHeader = TRUE,
+                    height = "400px",
                     p("This interactive application is for the exploration of the DIG trial dataset"),
                     p("It investigates the baseline characteristics, clinical outcomes, survival analysis and relationships between variables"),
                     p("The contents of the different sections can be viewed and analysed by selecting the items on the sidebar"),
@@ -60,8 +61,9 @@ ui <- dashboardPage(
                     status = "info",
                     width = 6,
                     solidHeader = TRUE,
+                    height = "400px",
                     plotlyOutput("treatment_groups", height = "300px")
-                )))),
+                ))),
       tabItem(tabName = "table",
               h2("DIG data table"),
               dataTableOutput("dig_table"),
