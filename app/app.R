@@ -6,6 +6,7 @@ library(dplyr)
 library(readr)
 library(plotly)
 library(DT)
+library(survival)
 
 dig.df <- read_csv("../data/dig_cleaned.csv")
 glimpse(dig.df)
@@ -152,7 +153,49 @@ ui <- dashboardPage(
                 
               ))),
       tabItem(tabName = "survival",
-              h2("Survival Analysis")),
+              h2("Survival Analysis"),
+              fluidRow(
+                column(
+                  width = 4,
+                  box(
+                    title = "Medical History",
+                    status = "info",
+                    solidHeader = TRUE,
+                    width = 12,
+                    selectInput(
+                      "variable3",
+                      "Select Variable of Interest",
+                      choices = c("Cardiovascular Disease" = "CVD", "Worsening Heart Failure" = "WHF", "Digoxin Toxicity" = "DIG"),
+                      selected = "CVD"
+                    )
+                  ),
+                  box(
+                    title = "Basic Baseline Patient Information",
+                    status = "info",
+                    solidHeader = TRUE,
+                    width = 12,
+                    selectInput(
+                      "variable4",
+                      "Select Sex",
+                      choices = c("Male & Female" = "Sex", "Male" = "Sex[1]", "Female" = "Sex[2]"),
+                        selected = "Sex"
+                    ),
+                      sliderInput(
+                        "slider1",
+                        "Set Age Range",
+                        min=0,
+                        max = 100,
+                        value = c(0,100)
+                      )))),
+                  fluidRow(
+                    box(
+                    title = ("Kaplan-Meier Plot:Mortality Among Treatment Groups, stratified by Medical Condition"),
+                    status = "info",
+                    solidHeader = TRUE,
+                    width = 8,
+                    plotlyOutput("surv_KMplot", height = "500px")
+                    )
+              ),
       tabItem(tabName = "variables",
               h2("Relationships of Variables"),
               fluidRow(
@@ -218,6 +261,7 @@ ui <- dashboardPage(
                 ))
               ))
     ))
+  )
   
 
 
@@ -356,6 +400,7 @@ server <- function(input, output) {
           )
     ggplotly(clinical_plotly)
   })
+  
 
   slider_data <- reactive({
     dig.df %>%
