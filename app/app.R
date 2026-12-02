@@ -98,7 +98,7 @@ ui <- dashboardPage(
           title = "Baseline Characteristics Distribution",
           status = "info",
           solidHeader = TRUE,
-          width = 12,
+          width = 6,
           )),
         fluidRow(
           box(
@@ -111,11 +111,11 @@ ui <- dashboardPage(
                   title = "Clinical Outcomes among Treatment Groups",
                   status = "info",
                   solidHeader = TRUE,
-                  width = 12,
+                  width = 4,
                   selectInput(
                     "variable1",
                     "Select Clinical Outcome",
-                    choices = c("Vital Status"= "DEATH", "Hospilisation" = "HOSP"),
+                    choices = c("Vital Status (DEATH)"= "DEATH", "Hospitalisation (HOSP)" = "HOSP"),
                     selected = "DEATH"),
                   selectInput(
                     "variable2",
@@ -123,12 +123,16 @@ ui <- dashboardPage(
                     choices = c("Cardiovascular Disease" = "CVD", "Worsening Heart Failure" = "WHF", "Digoxin Toxicity" = "DIG"),
                     selected = "CVD"
                   )
-                )),
-                fluidRow(
+                ),
+             
                   box(
+                    title = "Clinical Outcomes among Treatment Groups",
+                    status = "info",
+                    solidHeader = TRUE,
+                    width = 8,
               plotlyOutput("clinical_barchart", height = "500px")
-                )
-              )),
+                
+              ))),
       tabItem(tabName = "survival",
               h2("Survival Analysis")),
       tabItem(tabName = "variables",
@@ -221,12 +225,50 @@ server <- function(input, output) {
         fill = variable
       ) +
       scale_y_continuous(labels = scales::percent)
-      
+    
   }
     ggplotly(baseline_plot)
     
   })
+   
+  output$clinical_barchart <- renderPlotly({
     
+    variable1 <- input$variable1
+    variable2 <- input$variable2
+    
+    if (variable1 == "DEATH"){
+      varcol1 <- "Alive"
+      varcol2 <- "Dead"
+      status <- "Vital Status"
+    } else {
+      varcol1 <- "Hospitalised"
+      varcol2 <- "Not Hospitalised"
+      status <- "Hospitalisation Status"
+    }
+    
+   
+    clinical_plotly <- ggplot(data = dig.df,
+           mapping = aes(
+            x= .data[[variable2]],
+            y = 100 * (after_stat(count)/ sum(after_stat(count))),
+            fill = .data[[variable1]])) +
+          geom_bar(alpha = 0.5, position = "fill") +
+      scale_fill_manual(
+        values= c("darkblue","lightpink"),
+        labels = c(varcol1, varcol2)
+        ) +
+          facet_wrap(~TRTMT) +
+      labs(
+            title = paste("Overall Patient", variable1, "by", variable2, "History"),
+            fill = status,
+            caption = "Source: DIG (Digitalis Investigation Group) Trial ",
+            x = paste(variable2, "History"),
+            y = "percentage(%)"
+          )
+    ggplotly(clinical_plotly)
+  })
+
+   
   output$sys_v_dia <- renderPlotly({
     svd <- ggplot(data = dig.df,
            mapping = aes(x = DIABP, y = SYSBP)) +
