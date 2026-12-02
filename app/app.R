@@ -116,7 +116,13 @@ ui <- dashboardPage(
                     "variable1",
                     "Select Clinical Outcome",
                     choices = c("Vital Status"= "DEATH", "Hospilisation" = "HOSP"),
-                    selected = "DEATH")
+                    selected = "DEATH"),
+                  selectInput(
+                    "variable2",
+                    "Select Variable of Interest",
+                    choices = c("Cardiovascular Disease" = "CVD", "Worsening Heart Failure" = "WHF", "Digoxin Toxicity" = "DIG"),
+                    selected = "CVD"
+                  )
                 )),
                 fluidRow(
                   box(
