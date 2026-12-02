@@ -99,12 +99,30 @@ ui <- dashboardPage(
           status = "info",
           solidHeader = TRUE,
           width = 12,
-        
+          )),
+        fluidRow(
+          box(
         plotlyOutput("baseline_plot", height = "500px")
-        )
-        )),
+        ))),
       tabItem(tabName = "outcome",
-              h2("Clinical Outcomes")),
+              h2("Clinical Outcomes"),
+              fluidRow(
+                box(
+                  title = "Clinical Outcomes among Treatment Groups",
+                  status = "info",
+                  solidHeader = TRUE,
+                  width = 12,
+                  selectInput(
+                    "variable1",
+                    "Select Clinical Outcome",
+                    choices = c("Vital Status"= "DEATH", "Hospilisation" = "HOSP"),
+                    selected = "DEATH")
+                )),
+                fluidRow(
+                  box(
+              plotlyOutput("clinical_barchart", height = "500px")
+                )
+              )),
       tabItem(tabName = "survival",
               h2("Survival Analysis")),
       tabItem(tabName = "variables",
