@@ -22,7 +22,7 @@ ui <- dashboardPage(
   dashboardSidebar(
     sidebarMenu(
       menuItem("General Overview", tabName = "overview", icon = icon("dashboard")),
-      menuItem("DIG data table and Codebook", tabName = "table", icon = icon("table")),
+      menuItem("DIG Data Table and Codebook", tabName = "table", icon = icon("table")),
       menuItem("Baseline Characteristics", tabName = "baseline", icon = icon("users")),
       menuItem("Clinical Outcomes", tabName = "outcome", icon = icon("chart-line")),
       menuItem("Survival Analysis", tabName = "survival", icon = icon("heartbeat")),
@@ -45,27 +45,45 @@ ui <- dashboardPage(
                     p("Digitalis was introduced clinically more than 200 years ago and has since become a commonly prescribed medication for the treatment of heart failure; however, there was considerable uncertainty surrounding its safety and efficacy.")
               )),
               fluidRow(
+                column(
+                  width = 6,
                 box(
                     title = "About this Data Exploration",
                     status = "info",
-                    width = 6,
+                    width = 12,
                     solidHeader = TRUE,
-                    height = "400px",
-                    p("This interactive application is for the exploration of the DIG trial dataset"),
-                    p("It investigates the baseline characteristics, clinical outcomes, survival analysis and relationships between variables"),
+                    p("This interactive application is for the exploration of the DIG trial dataset. It investigates the baseline characteristics, clinical outcomes, survival analysis and relationships between variables"),
                     p("The contents of the different sections can be viewed and analysed by selecting the items on the sidebar"),
                     p("The variables used were ID, TRTMT, AGE, SEX, BMI, KLEVEL, CREAT, DIABP, SYSBP, HYPERTEN, CVD, WHF, DIG, HOSP, HOSPDAYS, DEATH and DEATHDAY. These can be viewed in the DIG data table section and the codebook is illustrated with only these variables.")
                 ),
+                fluidRow(
+                  box(
+                    title = "Placebo",
+                    status = "info",
+                    width = 12,
+                    solidHeader = TRUE,
+                    valueBoxOutput("male_p"),
+                    valueBoxOutput("female_p")),
+                  box(
+                    title = "Treatment",
+                    status = "info",
+                    width = 12,
+                    solidHeader = TRUE,
+                    valueBoxOutput("male_t"),
+                    valueBoxOutput("female_t")
+                  ))),
+                column(
+                  width = 6,
                 box(
                     title = "Distribution of Treatment Groups",
                     status = "info",
-                    width = 6,
+                    width = 12,
                     solidHeader = TRUE,
-                    height = "400px",
-                    plotlyOutput("treatment_groups", height = "300px")
-                ))),
+                    height = "650px",
+                    plotlyOutput("treatment_groups", height = "500px")
+                )))),
       tabItem(tabName = "table",
-              h2("DIG data table"),
+              h2("DIG Data Table"),
               dataTableOutput("dig_table"),
               h2("DIG Codebook"),
               dataTableOutput("codebook_table")),
@@ -177,6 +195,46 @@ ui <- dashboardPage(
 )
 
 server <- function(input, output) { 
+  output$male_p <- renderValueBox({
+    valueBox(
+      value = round(mean(
+      dig.df$SEX[dig.df$TRTMT == "Placebo"] == "Male", na.rm = TRUE) * 100, 2),
+    subtitle = "Male (%)",
+    icon = icon("mars"),
+    color = "light-blue"
+    )
+  })
+  
+  output$female_p <- renderValueBox({
+    valueBox(
+      value = round(mean(
+        dig.df$SEX[dig.df$TRTMT == "Placebo"] == "Female", na.rm = TRUE) * 100, 2),
+      subtitle = "Female (%)",
+      icon = icon("venus"),
+      color = "purple"
+      )
+  })
+  
+  output$male_t <- renderValueBox({
+    valueBox(
+      value = round(mean(
+        dig.df$SEX[dig.df$TRTMT == "Treatment"] == "Male", na.rm = TRUE) * 100, 2),
+      subtitle = "Male (%)",
+      icon = icon("mars"),
+      color = "light-blue"
+    )
+  })
+  
+  output$female_t <- renderValueBox({
+    valueBox(
+      value = round(mean(
+        dig.df$SEX[dig.df$TRTMT == "Treatment"] == "Female", na.rm = TRUE) * 100, 2),
+      subtitle = "Female (%)",
+      icon = icon("venus"),
+      color = "purple"
+    )
+  })
+  
   output$treatment_groups <- renderPlotly({
     ggplot(data = dig.df, 
            mapping = aes(x = TRTMT, y = 100*(after_stat(count))/sum(after_stat(count)), fill = TRTMT,
@@ -184,20 +242,24 @@ server <- function(input, output) {
                          label2 = after_stat(count)
                          )) + 
       geom_bar(alpha = 0.5) +
+      geom_text(aes(label = round(after_stat(count)/sum(after_stat(count))*100, 2)), stat = "count", position = position_stack(vjust = 0.5)) +
       scale_fill_manual(values = c("Placebo" = "purple", "Treatment" = "darkgreen")) +
       labs(title = "Percentage of Patients in each Treatment Group", 
            fill = "Treatment", 
            caption = "Source: DIG (Digitalis Investigation Group) Trial",
            x = "Treatment Group",
            y= "Percentage (%)")
-    ggplotly(tooltip = c("label1", "label2", "y"))
+    ggplotly(tooltip = c("label1", "label2"))
   })
+  
   output$dig_table <- renderDataTable({
     datatable(dig.df)
   })
+  
   output$codebook_table <- renderDataTable({
     datatable(codebook)
   })
+  
   output$baseline_plot <- renderPlotly({
     
     variable <- input$baseline
