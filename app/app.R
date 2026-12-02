@@ -42,7 +42,7 @@ ui <- dashboardPage(
                     solidHeader = TRUE,
                     p("The DIG (Digitalis Investigation Group) Trial was a randomized, double-blind, multicenter trial with more than 300 centers in the United States and Canada participating."),
                     p("The purpose of the trial was to examine the safety and efficacy of Digoxin in treating patients with congestive heart failure in sinus rhythm."),
-                    p("Digitalis was introduced clinically more than 200 years ago and has since become a commonly prescribed medication for the treatment of heart failure; however, there was considerable uncertainty surrounding its safety and efficacy."))
+                    p("Digitalis was introduced clinically more than 200 years ago and has since become a commonly prescribed medication for the treatment of heart failure; however, there was considerable uncertainty surrounding its safety and efficacy.")
               ),
               fluidRow(
                 box(
@@ -61,7 +61,7 @@ ui <- dashboardPage(
                     width = 6,
                     solidHeader = TRUE,
                     plotlyOutput("treatment_groups", height = "300px")
-                ))),
+                )))),
       tabItem(tabName = "table",
               h2("DIG data table"),
               dataTableOutput("dig_table"),
@@ -79,21 +79,20 @@ ui <- dashboardPage(
             p("Understanding the study populaton starts with comparing groups at a baseline level."),
             p("Observing the distribution of baseline characteristcs between Treatment and Placebo groups determine the presence of any unusual patterns or inconsistencies that would affect the results of the trial."),
             p("For a randomised trial, we expect to see a reasonably even distribution of baseline character among both groups")
-          )
         ),
-        fluidRow(
           box(
             title = "Explore Baseline Characteristics",
             status = "info",
             solidHeader = TRUE,
-            width = 12,
+            width = 6,
         selectInput(
             "baseline",
             "Select Characteristic",
             choices = c("AGE" = "AGE", "SEX" = "SEX", "BMI" = "BMI", "Potassium Level" = "KLEVEL", "Creatinine Level" = "CREAT", "Diastolic Blood Pressure" = "DIABP", "Systolic Blood Pressure" = "SYSBP", "Hypertension" = "HYPERTEN", "Cardiovascular Disease" = "CVD"), 
             selected = "AGE"
-          ),
-        box(
+          ))),
+        fluidRow(
+          box(
           title = "Baseline Characteristics Distribution",
           status = "info",
           solidHeader = TRUE,
@@ -101,9 +100,7 @@ ui <- dashboardPage(
         
         plotlyOutput("baseline_plot", height = "500px")
         )
-          )
-        )
-        ),
+        )),
       tabItem(tabName = "outcome",
               h2("Clinical Outcomes")),
       tabItem(tabName = "survival",
@@ -147,14 +144,14 @@ ui <- dashboardPage(
               ))
     )
   )
-) 
+)
 
 server <- function(input, output) { 
   output$treatment_groups <- renderPlotly({
     ggplot(data = dig.df, 
            mapping = aes(x = TRTMT, y = 100*(after_stat(count))/sum(after_stat(count)), fill = TRTMT,
                          label1 = TRTMT,
-                         label2 = after_stat(count),
+                         label2 = after_stat(count)
                          )) + 
       geom_bar(alpha = 0.5) +
       scale_fill_manual(values = c("Placebo" = "purple", "Treatment" = "darkgreen")) +
