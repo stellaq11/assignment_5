@@ -124,7 +124,25 @@ ui <- dashboardPage(
                   width = 9,
                   solidHeader = TRUE,
                   checkboxInput(inputId = "line", label = "Show Regression Line", value = TRUE),
-                  plotlyOutput("sys_v_dia", height = "250px")
+                  plotlyOutput("sys_v_dia", height = "350px")
+                ),
+                box(
+                  title = "Does treatment group affect this relationship?",
+                  status = "info",
+                  width = 6,
+                  solidHeader = TRUE,
+                  radioButtons(inputId = "treatment_group", label = "Select Treatment Group:", choices = c("Treatment", "Placebo", "Both"), selected = "Both"),
+                  plotlyOutput("treatment_relationship", height = "375px"),
+                  dataTableOutput("treatment_table", width = "100%")
+                ),
+                box(
+                  title = "Does hypertension history affect this relationship?",
+                  status = "info",
+                  width = 6,
+                  solidHeader = TRUE,
+                  radioButtons(inputId = "hypertension_group", label = "Select Hypertension History Group:", choices = c("Yes", "No", "NA", "All"), selected = "All"),
+                  plotlyOutput("hypertension_relationship", height ="350px"),
+                  dataTableOutput("hypertension_table")
                 )
               ))
     )
@@ -201,6 +219,37 @@ server <- function(input, output) {
       svd <- svd + geom_smooth(method = "lm", color = "black", se = FALSE)
     }
     ggplotly(svd)
+  })
+  
+  dig_treatment <- reactive({
+    if (input$treatment_group == "Treatment") {
+      dig.df %>% filter(TRTMT == "Treatment")
+    }else if (input$treatment_group == "Placebo"){
+        dig.df %>% filter(TRTMT == "Placebo")
+    }else{
+        dig.df
+      }
+  })
+  
+  output$treatment_relationship <- renderPlotly({
+    trtmt <- ggplot(data = dig_treatment(),
+                    aes(x = DIABP, y = SYSBP, color = TRTMT)) +
+      geom_point(alpha = 0.8) +
+      geom_smooth(method = "lm", color = "black", se = FALSE) + 
+      scale_color_manual(values = c("Placebo" = "lightgreen", "Treatment" = "pink")) +
+      labs(
+        title = "Systolic vs. Diastolic Blood Pressure by Treatment Group",
+        subtitle = "Comparing Linear Trends Between Placebo and Digoxin Treatment Groups",
+        x = "Diastolic Blood Pressure (mmHg)",
+        y = "Systolic Blood Pressure (mmHg)",
+        color = "Treatment Group",
+        caption = "Source: DIG (Digitalis Investigation Group) Trial "
+      )
+    ggplotly(trtmt)
+  }) 
+  
+  output$treatment_table <- renderDataTable({
+    datatable(dig_treatment(), options = list(scrollX = TRUE))
   })
   }
 
