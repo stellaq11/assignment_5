@@ -170,16 +170,10 @@ ui <- dashboardPage(
                     )
                   ),
                   box(
-                    title = "Basic Baseline Patient Information",
+                    title = "Age Range",
                     status = "info",
                     solidHeader = TRUE,
                     width = 12,
-                    selectInput(
-                      "variable4",
-                      "Select Sex",
-                      choices = c("Male & Female" = "Sex", "Male" = "Sex[1]", "Female" = "Sex[2]"),
-                        selected = "Sex"
-                    ),
                       sliderInput(
                         "slider1",
                         "Set Age Range",
@@ -192,10 +186,10 @@ ui <- dashboardPage(
                     title = ("Kaplan-Meier Plot:Mortality Among Treatment Groups, stratified by Medical Condition"),
                     status = "info",
                     solidHeader = TRUE,
-                    width = 8,
+                    width = 7,
                     plotlyOutput("surv_KMplot", height = "500px")
                     )
-              ),
+              )),
       tabItem(tabName = "variables",
               h2("Relationships of Variables"),
               fluidRow(
@@ -261,7 +255,6 @@ ui <- dashboardPage(
                 ))
               ))
     ))
-  )
   
 
 
@@ -399,6 +392,63 @@ server <- function(input, output) {
             y = "percentage(%)"
           )
     ggplotly(clinical_plotly)
+  })
+  
+  output$surv_KMplot <- renderPlotly({
+    
+    variable3 <- input$variable3
+    age_range <- input$slider1
+  
+    
+    dig.df_month <- dig.df %>%
+      filter(AGE >= age_range[1], AGE <= age_range[2]) %>%
+      mutate(Month = round(DEATHDAY/30))
+      
+    
+    survfit_formula <- as.formula(
+      paste("Surv(Month, DEATH == 'Death') ~" , variable3, " + TRTMT"))
+    
+    fit <- survfit(survfit_formula, data = dig.df_month)
+    surv_summary <- summary(fit, times = seq(1, max(dig.df_month$Month, na.rm = TRUE), by = 1))
+                   
+    surv_df <- data.frame(
+          Month = surv_summary$time,
+          Survival_Prob  = surv_summary$surv,
+          Survival = surv_summary$surv * 100,
+          Strata = surv_summary$strata
+          ) %>%
+    mutate(
+      variable3   = ifelse(grepl(paste0(input$variable3, "=Yes"), Strata),
+                           paste0(input$variable3, ": Yes"),
+                           paste0(input$variable3, ": No")),
+      TRTMT = ifelse(grepl("TRTMT=Treatment", Strata), "Treatment", "Placebo")
+    ) 
+                     
+  if (variable3 == "CVD") {
+  status <- "CVD Status"
+  } else if (variable3 == "WHF")
+  { status <- "WHF Status"
+  } else {status <- "DIG Status"
+  }
+                   
+  KMplot <- ggplot(surv_df, aes(x = Month, y = Survival, color = .data[["variable3"]])) +
+        geom_line() +
+        geom_point(size = 0.8) +
+        facet_wrap(~ TRTMT) + 
+        scale_color_manual(values = c(
+          "CVD: No" = "lightgreen", "CVD: Yes" = "purple",
+          "WHF: No" = "lightgreen", "WHF: Yes" = "purple",
+          "DIG: No" = "lightgreen", "DIG: Yes" = "purple")) + 
+              labs(
+              title = paste("Survival Probability Within Each Month by", variable3, "History, Stratified by Treatment Group"),
+              x = "Time (Months)",
+              y = "Survival Probability (%)",
+              color = status,
+              caption = " Source: DIG (Digitalis Investigation Group) Trial "
+              ) +
+              theme_minimal()
+    
+    ggplotly(KMplot)
   })
   
 
