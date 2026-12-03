@@ -91,11 +91,13 @@ ui <- dashboardPage(
       tabItem(tabName = "baseline",
               h2("Baseline Characteristics"),
         fluidRow(
+          column(
+            width = 4,
           box(
             title = "Characteristics of Interest",
             status = "info",
             solidHeader = TRUE,
-            width = 6,
+            width = 12,
             p("Baseline characteristics include continuous variables, such as Age or BMI, as well as categorical variables, such as Sex."),
             p("Understanding the study populaton starts with comparing groups at a baseline level."),
             p("Observing the distribution of baseline characteristcs between Treatment and Placebo groups determine the presence of any unusual patterns or inconsistencies that would affect the results of the trial."),
@@ -105,24 +107,22 @@ ui <- dashboardPage(
             title = "Explore Baseline Characteristics",
             status = "info",
             solidHeader = TRUE,
-            width = 6,
+            width = 12,
         selectInput(
             "baseline",
             "Select Characteristic",
             choices = c("AGE" = "AGE", "SEX" = "SEX", "BMI" = "BMI", "Potassium Level" = "KLEVEL", "Creatinine Level" = "CREAT", "Diastolic Blood Pressure" = "DIABP", "Systolic Blood Pressure" = "SYSBP", "Hypertension" = "HYPERTEN", "Cardiovascular Disease" = "CVD"), 
             selected = "AGE"
           ))),
-        fluidRow(
+        column(
+          width =8,
           box(
+          width = 12,
           title = "Baseline Characteristics Distribution",
           status = "info",
           solidHeader = TRUE,
-          width = 6,
-          )),
-        fluidRow(
-          box(
         plotlyOutput("baseline_plot", height = "500px")
-        ))),
+        )))),
       tabItem(tabName = "outcome",
               h2("Clinical Outcomes"),
               fluidRow(
@@ -180,8 +180,7 @@ ui <- dashboardPage(
                         min=0,
                         max = 100,
                         value = c(0,100)
-                      )))),
-                  fluidRow(
+                      ))),
                     box(
                     title = ("Kaplan-Meier Plot:Mortality Among Treatment Groups, stratified by Medical Condition"),
                     status = "info",
