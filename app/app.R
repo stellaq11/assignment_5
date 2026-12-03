@@ -8,7 +8,7 @@ library(plotly)
 library(DT)
 library(survival)
 
-dig.df <- read_csv("../data/dig_cleaned.csv")
+dig.df <- read_csv("../data/dig_cleaned.csv")    #dig.df data filtered to only the 17 variables from assignment 4
 glimpse(dig.df)
 
 codebook <- read_csv("../data/cleaned_codebook.csv")
@@ -18,7 +18,7 @@ ui <- dashboardPage(
   skin = "purple",
   
   dashboardHeader(title = "Data Exploration of Digitalis Investigation Group (DIG) Trial",
-                  titleWidth = 600),
+                  titleWidth = 600), #made the width wider so it could be fully displayed
   
   dashboardSidebar(
     sidebarMenu(
@@ -38,7 +38,7 @@ ui <- dashboardPage(
               fluidRow(
                 box(
                     title = "About the DIG Trial",
-                    status = "info",
+                    status = "info",   #this makes the title light blue. discovered this during the datacamp course on shinydashboard
                     width = 12,
                     solidHeader = TRUE,
                     p("The DIG (Digitalis Investigation Group) Trial was a randomized, double-blind, multicenter trial with more than 300 centers in the United States and Canada participating."),
@@ -57,7 +57,7 @@ ui <- dashboardPage(
                     p("The contents of the different sections can be viewed and analysed by selecting the items on the sidebar"),
                     p("The variables used were ID, TRTMT, AGE, SEX, BMI, KLEVEL, CREAT, DIABP, SYSBP, HYPERTEN, CVD, WHF, DIG, HOSP, HOSPDAYS, DEATH and DEATHDAY. These can be viewed in the DIG data table section and the codebook is illustrated with only these variables.")
                 ),
-                fluidRow(
+                fluidRow(    #used valueBoxOutput 4 times to illustrate the different percentages
                   box(
                     title = "Placebo",
                     status = "info",
@@ -211,12 +211,12 @@ ui <- dashboardPage(
       tabItem(tabName = "variables",
               h2("Relationships of Variables"),
               fluidRow(
-                column(
+                column(  #using column to split the dashboard. width = 4 takes up 1/3 of the page
                   width = 4,
                 box(
                   title = "What variables are being compared?",
                   status = "info",
-                  width = 12,
+                  width = 12, #width = 12 here fills the entire column (width = 4 of the whole page)
                   solidHeader = TRUE,
                   p("This section investigates whether there is a linear relationship between systolic and diastolic blood pressures. It also highlights if treatment group or hypertension status affects this relationship.")
                 ),
@@ -224,12 +224,12 @@ ui <- dashboardPage(
                     title = "Adjust Systolic Blood Pressure",
                     status = "info",
                     width = 12,
-                    solidHeader = TRUE,
+                    solidHeader = TRUE,   #created 2 slider inputs to change the systolic and diastolic blood pressure measures for all 3 graphs simultaneously
                     sliderInput(inputId = "sbp", 
                                 label = "Select Systolic Blood Pressure Range (mmHg):", 
                                 min = min(dig.df$SYSBP, na.rm = TRUE),
                                 max = max(dig.df$SYSBP, na.rm = TRUE), 
-                                value = range(dig.df$SYSBP, na.rm = TRUE)
+                                value = range(dig.df$SYSBP, na.rm = TRUE)  #this displays the full range of values as default
                     )),
                   box(
                     title = "Adjust Diastolic Blood Pressure",
@@ -243,7 +243,7 @@ ui <- dashboardPage(
                                 value = range(dig.df$DIABP, na.rm = TRUE)
                   ))),
                 column(
-                  width = 8,
+                  width = 8, #this takes up 2/3 of the dashboard page
                 box(
                   title = "Systolic v Diastolic Blood Pressures",
                   status = "info",
@@ -282,7 +282,7 @@ server <- function(input, output) {
       value = round(mean(
       dig.df$SEX[dig.df$TRTMT == "Placebo"] == "Male", na.rm = TRUE) * 100, 2),
     subtitle = "Male (%)",
-    icon = icon("mars"),
+    icon = icon("mars"), #gender symbol for male
     color = "light-blue"
     )
   })
@@ -292,7 +292,7 @@ server <- function(input, output) {
       value = round(mean(
         dig.df$SEX[dig.df$TRTMT == "Placebo"] == "Female", na.rm = TRUE) * 100, 2),
       subtitle = "Female (%)",
-      icon = icon("venus"),
+      icon = icon("venus"), #gender symbol for female
       color = "purple"
       )
   })
@@ -303,7 +303,7 @@ server <- function(input, output) {
         dig.df$SEX[dig.df$TRTMT == "Treatment"] == "Male", na.rm = TRUE) * 100, 2),
       subtitle = "Male (%)",
       icon = icon("mars"),
-      color = "light-blue"
+      color = "light-blue" #using light-blue as lightblue is not recognised for valueBox
     )
   })
   
@@ -331,10 +331,12 @@ server <- function(input, output) {
            caption = "Source: DIG (Digitalis Investigation Group) Trial",
            x = "Treatment Group",
            y= "Percentage (%)")
-    ggplotly(tooltip = c("label1", "label2"))
+    ggplotly(tooltip = c("label1", "label2")) #this displays the treatment group and number of patients when you hover over it
   })
+  #geom text was used to display the percentages on the bars in the barchart. position_stack(vjust = 0.5) placed this percentage in the center of the bar
   
-  output$dig_table <- renderDT({
+  
+  output$dig_table <- renderDT({ #using renderDT instead of renderDataTable as lecture 10 in posit cloud said that 'renderDataTable() is deprecated as of shiny 1.8.1.Please use DT::renderDT() instead'.
     datatable(dig.df)
   })
   
@@ -475,19 +477,21 @@ server <- function(input, output) {
     ggplotly(KMplot)
   })
   
-
-  slider_data <- reactive({
+  
+  #created a subset of data for the sliderInput in the relationships of variables section
+  #this will be used for all 3 scatterplots
+  slider_data <- reactive({ #reactive automatically updates code when input changes
     dig.df %>%
       filter(
-        SYSBP >= input$sbp[1],
-        SYSBP <= input$sbp[2],
-        DIABP >= input$dbp[1],
-        DIABP <= input$dbp[2]
+        SYSBP >= input$sbp[1], #greater than or equal to min sys
+        SYSBP <= input$sbp[2], #less than or equal to max sys
+        DIABP >= input$dbp[1], #greater than or equal to min dia
+        DIABP <= input$dbp[2]  #less than or equal to max dia
       )
   })
   
   output$sys_v_dia <- renderPlotly({
-    svd <- ggplot(data = slider_data(),
+    svd <- ggplot(data = slider_data(), #using slider data
            mapping = aes(x = DIABP, y = SYSBP)) +
       geom_point(alpha = 0.5, color = "red") + 
       labs(
@@ -498,14 +502,15 @@ server <- function(input, output) {
         caption = "Source: DIG (Digitalis Investigation Group) Trial "
       )
     if (input$line) {
-      svd <- svd + geom_smooth(method = "lm", color = "black", se = FALSE)
+      svd <- svd + geom_smooth(method = "lm", color = "black", se = FALSE) #if 'show regression line' is checked the line will be displayed.
     }
     ggplotly(svd)
   })
   
+  #filtered the data used if, else if and else statement for each of the radioButtons options
   dig_treatment <- reactive({
     if (input$treatment_group == "Treatment") {
-      slider_data() %>% filter(TRTMT == "Treatment")
+      slider_data() %>% filter(TRTMT == "Treatment")  #using slider data
     }else if (input$treatment_group == "Placebo"){
         slider_data() %>% filter(TRTMT == "Placebo")
     }else{
@@ -531,16 +536,17 @@ server <- function(input, output) {
   }) 
   
   output$treatment_table <- renderDT({
-    datatable(dig_treatment(), options = list(scrollX = TRUE))
+    datatable(dig_treatment(), options = list(scrollX = TRUE)) #used scrollX = TRUE so the table would fit in the box and allow the user to scroll to see the rest of the table
   })
   
+  #used if, else if and else statement to cover all the radioButtons options 
   dig_hypertension <- reactive({
     if (input$hypertension_group == "Yes") {
-      slider_data() %>% filter(HYPERTEN == "Yes")
+      slider_data() %>% filter(HYPERTEN == "Yes") #using slider data
     }else if (input$hypertension_group == "No") {
       slider_data() %>% filter(HYPERTEN == "No")
     }else if (input$hypertension_group == "NA") {
-      slider_data() %>% filter(is.na(HYPERTEN))
+      slider_data() %>% filter(is.na(HYPERTEN)) #used is.na as the value is missing. it is not displayed as "NA" in the data table
     }else{
       slider_data()
     }
@@ -550,8 +556,8 @@ server <- function(input, output) {
     hyp <- ggplot(data = dig_hypertension(), 
                   aes(x = DIABP, y = SYSBP, color = HYPERTEN)) +
       geom_point(alpha = 0.8) +
-      geom_smooth(method = "lm", color = "black", se = FALSE) +
-      scale_color_manual(values = c("No" = "orange", "Yes" = "lightblue", "NA" = "grey")) + 
+      geom_smooth(method = "lm", color = "black", se = FALSE) +  #the line doesn't display for NA as it is only 1 point
+      scale_color_manual(values = c("No" = "orange", "Yes" = "lightblue", "NA" = "grey")) + #different colours for different options
       labs(
         title = "Systolic vs. Diastolic Blood Pressure by Hypertension History",
         subtitle = "Comparing Linear Trends in Hypertensive vs. Non-Hypertensive Patients",
