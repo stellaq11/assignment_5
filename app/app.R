@@ -126,11 +126,13 @@ ui <- dashboardPage(
       tabItem(tabName = "outcome",
               h2("Clinical Outcomes"),
               fluidRow(
+                column(
+                  width=4,
                 box(
                   title = "Clinical Outcomes among Treatment Groups",
                   status = "info",
                   solidHeader = TRUE,
-                  width = 4,
+                  width = 12,
                   selectInput(
                     "variable1",
                     "Select Clinical Outcome",
@@ -143,6 +145,15 @@ ui <- dashboardPage(
                     selected = "CVD"
                   )
                 ),
+                box(
+                  title = "Clinical Outcome vs Medical History",
+                  status = "info",
+                  solidHeader = TRUE,
+                  width = 12,
+                  p("Patient information includes two clinical outcomes, their vital status and whether they have been hospitalised or not."),
+                  p("History of multiple medical conditions, cardiovascular disease, worsening heart failure and digoxin toxicity, is also available for each patient."),
+                  p("Comparing a clinical outcome with a medical condition among the treatment groups provides insight to the study population. ")
+                )),
              
                   box(
                     title = "Clinical Outcomes among Treatment Groups",
@@ -157,6 +168,14 @@ ui <- dashboardPage(
               fluidRow(
                 column(
                   width = 4,
+                  box(
+                    status = "info",
+                    solidHeader = TRUE,
+                    width = 12,
+                    p("The dataset provides time-to-event information, where event = death (or last follow-up). This tracks both when and if this event occurs."),
+                    p("Plotting survival probabilities of the study population and comparing the treatment groups is vital. This establishes any patterns or association between the event and the treatment administered."),
+                    p("Including medical history is beneficial as a medical condition may have an adverse effect on time-to-event.")
+                  ),
                   box(
                     title = "Medical History",
                     status = "info",
