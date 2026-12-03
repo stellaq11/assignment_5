@@ -90,7 +90,7 @@ ui <- dashboardPage(
               dataTableOutput("codebook_table")),
       tabItem(tabName = "baseline",
               h2("Baseline Characteristics"),
-        fluidRow(
+        fluidRow(              #using fluidRow() and column() to align layout of boxes and graphs
           column(
             width = 4,
           box(
@@ -108,11 +108,11 @@ ui <- dashboardPage(
             status = "info",
             solidHeader = TRUE,
             width = 12,
-        selectInput(
+        selectInput(               #allow user to select one of the below characteristics as input for the output graph.
             "baseline",
             "Select Characteristic",
             choices = c("AGE" = "AGE", "SEX" = "SEX", "BMI" = "BMI", "Potassium Level" = "KLEVEL", "Creatinine Level" = "CREAT", "Diastolic Blood Pressure" = "DIABP", "Systolic Blood Pressure" = "SYSBP", "Hypertension" = "HYPERTEN", "Cardiovascular Disease" = "CVD"), 
-            selected = "AGE"
+            selected = "AGE"   #pre-selected age variable untill user changes
           ))),
         column(
           width =8,
@@ -143,7 +143,7 @@ ui <- dashboardPage(
                     "Select Variable of Interest",
                     choices = c("Cardiovascular Disease" = "CVD", "Worsening Heart Failure" = "WHF", "Digoxin Toxicity" = "DIG"),
                     selected = "CVD"
-                  )
+                  )    # utilise two select inputs for the output plot. 
                 ),
                 box(
                   title = "Clinical Outcome vs Medical History",
@@ -181,7 +181,7 @@ ui <- dashboardPage(
                     status = "info",
                     solidHeader = TRUE,
                     width = 12,
-                    selectInput(
+                    selectInput(    # user must select medical condition to compare
                       "variable3",
                       "Select Variable of Interest",
                       choices = c("Cardiovascular Disease" = "CVD", "Worsening Heart Failure" = "WHF", "Digoxin Toxicity" = "DIG"),
@@ -193,13 +193,13 @@ ui <- dashboardPage(
                     status = "info",
                     solidHeader = TRUE,
                     width = 12,
-                      sliderInput(
+                      sliderInput(     #slider used to filter input based on age range of patients. 
                         "slider1",
                         "Set Age Range",
                         min=0,
                         max = 100,
-                        value = c(0,100)
-                      ))),
+                        value = c(0,100)  #gave from 0 to 100 to account for all ages, then user can filter as they wish.
+                      ))),    
                     box(
                     title = ("Kaplan-Meier Plot:Mortality Among Treatment Groups, stratified by Medical Condition"),
                     status = "info",
@@ -345,21 +345,22 @@ server <- function(input, output) {
   output$baseline_plot <- renderPlotly({
     
     variable <- input$baseline
-    
-    if (variable == "AGE" |variable == "BMI" |variable == "KLEVEL" |variable == "CREAT" |variable == "DIABP" |variable == "SYSBP"){
+    #if else statment used as we have different types of plots being generated based on the data type used as input.
+   # continuous data
+     if (variable == "AGE" |variable == "BMI" |variable == "KLEVEL" |variable == "CREAT" |variable == "DIABP" |variable == "SYSBP"){
       baseline_plot <- ggplot(dig.df, aes(x = TRTMT, y = .data[[variable]], fill = TRTMT)) +
       geom_boxplot() +
       labs(
-        title = paste(variable,  "Distribution by Treatment Group"),
+        title = paste(variable,  "Distribution by Treatment Group"), #paste used so the title adapts based on variable chosen, aka input pasted into title
         x = "Treatment Group",
-        y = variable,
+        y = variable,   #input selected by user in dropdown
         fill = "Treatment"
       ) +
       scale_fill_manual(
         values = c("purple", "darkgreen"),
         labels = c("Placebo", "Digoxin")
       ) 
-  } else {
+  } else {   #categorical data
     baseline_plot <- ggplot(dig.df, aes(x = TRTMT, fill = .data[[variable]])) +
       geom_bar(position = "fill") +
       labs(
@@ -368,7 +369,7 @@ server <- function(input, output) {
         y = "Proportion of Patients",
         fill = variable
       ) +
-      scale_y_continuous(labels = scales::percent)
+      scale_y_continuous(labels = scales::percent)  #represent proportions in barchart
     
   }
     ggplotly(baseline_plot)
@@ -376,10 +377,10 @@ server <- function(input, output) {
   })
    
   output$clinical_barchart <- renderPlotly({
-    
+    #two selected inputs from user below
     variable1 <- input$variable1
     variable2 <- input$variable2
-    
+    #if else used as we have to change legend based on inputs
     if (variable1 == "DEATH"){
       varcol1 <- "Alive"
       varcol2 <- "Dead"
@@ -393,20 +394,20 @@ server <- function(input, output) {
    
     clinical_plotly <- ggplot(data = dig.df,
            mapping = aes(
-            x= .data[[variable2]],
-            y = 100 * (after_stat(count)/ sum(after_stat(count))),
-            fill = .data[[variable1]])) +
+            x= .data[[variable2]],  #x axis used selected input of variable2 aka medical history 
+            y = 100 * (after_stat(count)/ sum(after_stat(count))), #percentage on y axis
+            fill = .data[[variable1]])) +  #fill of plot uses selected input of variable1 aka clinical outcome
           geom_bar(alpha = 0.5, position = "fill") +
       scale_fill_manual(
         values= c("darkblue","lightpink"),
-        labels = c(varcol1, varcol2)
+        labels = c(varcol1, varcol2) #assign colour based on input, varcol passed from if else statement
         ) +
-          facet_wrap(~TRTMT) +
+          facet_wrap(~TRTMT) +   #comparing treatment groups 
       labs(
             title = paste("Overall Patient", variable1, "by", variable2, "History"),
             fill = status,
             caption = "Source: DIG (Digitalis Investigation Group) Trial ",
-            x = paste(variable2, "History"),
+            x = paste(variable2, "History"),   #using paste again for unique title based on selected input
             y = "percentage(%)"
           )
     ggplotly(clinical_plotly)
@@ -419,16 +420,16 @@ server <- function(input, output) {
   
     
     dig.df_month <- dig.df %>%
-      filter(AGE >= age_range[1], AGE <= age_range[2]) %>%
-      mutate(Month = round(DEATHDAY/30))
+      filter(AGE >= age_range[1], AGE <= age_range[2]) %>%   #take filtered data from slider
+      mutate(Month = round(DEATHDAY/30))  #same conversion to months from assignment 4
       
-    
+    #reused code from survival analysis in assignment 4 with the necessary changes for this plot
     survfit_formula <- as.formula(
       paste("Surv(Month, DEATH == 'Death') ~" , variable3, " + TRTMT"))
-    
-    fit <- survfit(survfit_formula, data = dig.df_month)
+    # formula to be used based on input, using paste() again as this is unique to whatever the user selects
+    fit <- survfit(survfit_formula, data = dig.df_month)  #using data with Month column
     surv_summary <- summary(fit, times = seq(1, max(dig.df_month$Month, na.rm = TRUE), by = 1))
-                   
+                
     surv_df <- data.frame(
           Month = surv_summary$time,
           Survival_Prob  = surv_summary$surv,
@@ -441,7 +442,12 @@ server <- function(input, output) {
                            paste0(input$variable3, ": No")),
       TRTMT = ifelse(grepl("TRTMT=Treatment", Strata), "Treatment", "Placebo")
     ) 
-                     
+    #create dataframe for plot, with Months to be used on x axis as time to event
+    #survival probability from the summary generated
+    #mutate to include our selected input for medical history aswell as TRTMT groups
+       
+    
+  #if else used again, for unique choices of input for medical history by user              
   if (variable3 == "CVD") {
   status <- "CVD Status"
   } else if (variable3 == "WHF")
