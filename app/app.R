@@ -8,10 +8,10 @@ library(plotly)
 library(DT)
 library(survival)
 
-dig.df <- read_csv("../data/dig_cleaned.csv")    #dig.df data filtered to only the 17 variables from assignment 4
+dig.df <- read_csv("data/dig_cleaned.csv")    #dig.df data filtered to only the 17 variables from assignment 4
 glimpse(dig.df)
 
-codebook <- read_csv("../data/cleaned_codebook.csv")
+codebook <- read_csv("data/cleaned_codebook.csv")
 glimpse(codebook)
 
 ui <- dashboardPage(
