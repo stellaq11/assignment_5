@@ -351,7 +351,7 @@ server <- function(input, output) {
    # continuous data
      if (variable == "AGE" |variable == "BMI" |variable == "KLEVEL" |variable == "CREAT" |variable == "DIABP" |variable == "SYSBP"){
       baseline_plot <- ggplot(dig.df, aes(x = TRTMT, y = .data[[variable]], fill = TRTMT)) +
-      geom_boxplot() +
+      geom_boxplot(alpha = 0.6) +
       labs(
         title = paste(variable,  "Distribution by Treatment Group"), #paste used so the title adapts based on variable chosen, aka input pasted into title
         x = "Treatment Group",
@@ -364,14 +364,17 @@ server <- function(input, output) {
       ) 
   } else {   #categorical data
     baseline_plot <- ggplot(dig.df, aes(x = TRTMT, fill = .data[[variable]])) +
-      geom_bar(position = "fill") +
+      geom_bar(alpha = 0.6, position = "fill") +
       labs(
         title = paste(variable," Distribution by Treatment Group"),
         x = "Treatment Group",
         y = "Proportion of Patients",
         fill = variable
       ) +
-      scale_y_continuous(labels = scales::percent)  #represent proportions in barchart
+      scale_fill_manual(
+        values = c("purple", "darkgreen"),
+        labels = c("Placebo", "Digoxin")
+      )   #represent proportions in barchart
     
   }
     ggplotly(baseline_plot)
@@ -399,9 +402,9 @@ server <- function(input, output) {
             x= .data[[variable2]],  #x axis used selected input of variable2 aka medical history 
             y = 100 * (after_stat(count)/ sum(after_stat(count))), #percentage on y axis
             fill = .data[[variable1]])) +  #fill of plot uses selected input of variable1 aka clinical outcome
-          geom_bar(alpha = 0.5, position = "fill") +
+          geom_bar(alpha = 0.6, position = "fill") +
       scale_fill_manual(
-        values= c("darkblue","lightpink"),
+        values= c("purple","darkgreen"),
         labels = c(varcol1, varcol2) #assign colour based on input, varcol passed from if else statement
         ) +
           facet_wrap(~TRTMT) +   #comparing treatment groups 
