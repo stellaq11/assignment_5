@@ -496,7 +496,7 @@ server <- function(input, output) {
   output$sys_v_dia <- renderPlotly({
     svd <- ggplot(data = slider_data(), #using slider data
            mapping = aes(x = DIABP, y = SYSBP)) +
-      geom_point(alpha = 0.5, color = "red") + 
+      geom_point(alpha = 0.9, color = "darkblue") + 
       labs(
         title = "Overall Linear Relationship Between Diastolic and Systolic Blood Pressure",
         subtitle = "Scatter Plot with Fitted Linear Regression Line ",
@@ -524,9 +524,9 @@ server <- function(input, output) {
   output$treatment_relationship <- renderPlotly({
     trtmt <- ggplot(data = dig_treatment(),
                     aes(x = DIABP, y = SYSBP, color = TRTMT)) +
-      geom_point(alpha = 0.8) +
+      geom_point(alpha = 0.6) +
       geom_smooth(method = "lm", color = "black", se = FALSE) + 
-      scale_color_manual(values = c("Placebo" = "lightgreen", "Treatment" = "pink")) +
+      scale_color_manual(values = c("Placebo" = "purple", "Treatment" = "darkgreen")) +
       labs(
         title = "Systolic vs. Diastolic Blood Pressure by Treatment Group",
         subtitle = "Comparing Linear Trends Between Placebo and Digoxin Treatment Groups",
@@ -558,7 +558,7 @@ server <- function(input, output) {
   output$hypertension_relationship <- renderPlotly({
     hyp <- ggplot(data = dig_hypertension(), 
                   aes(x = DIABP, y = SYSBP, color = HYPERTEN)) +
-      geom_point(alpha = 0.8) +
+      geom_point(alpha = 0.9) +
       geom_smooth(method = "lm", color = "black", se = FALSE) +  #the line doesn't display for NA as it is only 1 point
       scale_color_manual(values = c("No" = "orange", "Yes" = "lightblue", "NA" = "grey")) + #different colours for different options
       labs(

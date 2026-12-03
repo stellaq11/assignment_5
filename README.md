@@ -10,6 +10,8 @@ This application focuses on 17 variables from the DIG dataset and there relation
 
 The dashboard is easy to navigation due to the six tabs present in the sidebar.
 
+The application can be ran using the app.R file in the app folder by uploading the repo to RStudio and clicking 'Run App'.
+
 The purpose of the trial was to examine the safety and efficacy of Digoxin in treating patients with congestive heart failure in sinus rhythm. 
 
 
